@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DroidVerse - হোম</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* হেডার */
+        .header {
+            background: white;
+            padding: 12px 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #1877f2;
+            font-weight: 600;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 300px;
+            margin: 0 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e4e6eb;
+            border-radius: 20px;
+            font-size: 14px;
+            background: #f0f2f5;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #1877f2;
+            background: white;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 22px;
+            color: #65676b;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            font-size: 11px;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        /* নোটিফিকেশন প্যানেল */
+        .notification-panel {
+            position: fixed;
+            top: 60px;
+            right: 10px;
+            width: 320px;
+            max-height: 400px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .notification-panel.show {
+            display: block;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #e4e6eb;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: #f0f2f5;
+        }
+
+        .notification-item.unread {
+            background: #e7f3ff;
+        }
+
+        /* সার্কুলার বটম নেভিগেশন বার */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .nav-circle {
+            background: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            pointer-events: auto;
+        }
+
+        .circle-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #65676b;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .circle-item:hover {
+            transform: scale(1.1);
+        }
+
+        .circle-item.active {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(24,119,242,0.4);
+        }
+
+        /* ফিড */
+        .feed {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* পোস্ট কার্ড */
+        .post-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* টেক্সট পোস্টের জন্য র‍্যান্ডম কালার */
+        .post-card.text-post .post-content {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .post-card.text-post .post-text {
+            font-size: 18px;
+            line-height: 1.5;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .post-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .post-user-info {
+            flex: 1;
+        }
+
+        .post-user-name {
+            font-weight: 600;
+            color: #050505;
+            cursor: pointer;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: #65676b;
+        }
+
+        .delete-btn {
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            display: none;
+        }
+
+        .post-card.own-post .delete-btn {
+            display: block;
+        }
+
+        .follow-btn {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(24,119,242,0.3);
+        }
+
+        .follow-btn.following {
+            background: #e4e6eb;
+            color: #050505;
+        }
+
+        /* পোস্ট কন্টেন্ট */
+        .post-content {
+            padding: 0 15px 15px;
+        }
+
+        .post-text {
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .post-media {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .post-media img {
+            width: 100%;
+            display: block;
+            cursor: pointer;
+        }
+
+        .post-media iframe {
+            width: 100%;
+            height: 315px;
+            border: none;
+        }
+
+        .post-website {
+            padding: 12px;
+            background: #f0f2f5;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .website-icon-small {
+            font-size: 24px;
+        }
+
+        /* পোস্ট স্ট্যাটস */
+        .post-stats {
+            padding: 10px 15px;
+            border-top: 1px solid #e4e6eb;
+            display: flex;
+            gap: 20px;
+            color: #65676b;
+            font-size: 14px;
+        }
+
+        .post-actions {
+            display: flex;
+            border-top: 1px solid #e4e6eb;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #65676b;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .action-btn.liked {
+            color: #1877f2;
+        }
+
+        /* লোডিং */
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #65676b;
+        }
+    </style>
+</head>
+<body>
+    <!-- হেডার -->
+    <div class="header">
+        <div class="logo-area">
+            <div class="menu-icon">🌱</div>
+            <h1>DroidVerse</h1>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="খুজুন🔮" onkeyup="searchUsers(event)">
+        </div>
+
+        <div class="notification-bell" onclick="toggleNotificationPanel()">
+            🔔
+            <span class="badge" id="notificationBadge">0</span>
+        </div>
+    </div>
+
+    <!-- নোটিফিকেশন প্যানেল -->
+    <div class="notification-panel" id="notificationPanel">
+        <div id="notificationsList" class="loading">লোড হচ্ছে...</div>
+    </div>
+
+    <!-- ফিড -->
+    <div class="feed" id="feed">
+        <div class="loading">পোস্ট লোড হচ্ছে...</div>
+    </div>
+
+    <!-- সার্কুলার বটম নেভিগেশন বার -->
+    <div class="bottom-nav">
+        <div class="nav-circle">
+            <a href="index.html" class="circle-item active">🏕️</a>
+            <a href="tasks.html" class="circle-item">🪩</a>
+            <a href="plus.html" class="circle-item">➕</a>
+            <a href="message.html" class="circle-item">📬</a>
+            <a href="profile.html" class="circle-item" id="profileCircle">👤</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        let currentUser = null;
+        let currentUserData = null;
+        let unreadCount = 0;
+        let visitTimers = {};
+
+        // কালার অ্যারে টেক্সট পোস্টের জন্য
+        const textPostColors = [
+            'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+            'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+            'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+            'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+            'linear-gradient(135deg, #f6d365 0%, #fda085 100%)'
+        ];
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserData();
+                loadPosts();
+                setupNotifications();
+                setupRealtimeUpdates();
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        async function loadUserData() {
+            const snapshot = await database.ref(`users/${currentUser.uid}`).once('value');
+            currentUserData = snapshot.val();
+            if (currentUserData?.emoji) {
+                document.getElementById('profileCircle').innerHTML = currentUserData.emoji;
+            }
+        }
+
+        // সার্চ ফাংশন
+        async function searchUsers(event) {
+            if (event.key === 'Enter') {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                if (!searchTerm) return;
+
+                const snapshot = await database.ref('users').once('value');
+                const results = [];
+                
+                snapshot.forEach((child) => {
+                    const user = child.val();
+                    if (child.key !== currentUser.uid) {
+                        if ((user.name?.toLowerCase().includes(searchTerm)) || 
+                            (user.nickname?.toLowerCase().includes(searchTerm))) {
+                            results.push({ id: child.key, ...user });
+                        }
+                    }
+                });
+
+                if (results.length > 0) {
+                    window.location.href = `profile.html?uid=${results[0].id}`;
+                } else {
+                    alert('কোন ইউজার পাওয়া যায়নি');
+                }
+            }
+        }
+
+        // পোস্ট লোড - এখন createdAt অনুযায়ী সাজানো (পুরাতন উপরে, নতুন নিচে)
+        function loadPosts() {
+            database.ref('posts').orderByChild('createdAt').on('value', (snapshot) => {
+                const posts = [];
+                snapshot.forEach((child) => {
+                    posts.push({ id: child.key, ...child.val() });
+                });
+                // createdAt অনুযায়ী সাজানো (পুরাতন উপরে, নতুন নিচে)
+                posts.sort((a, b) => a.createdAt - b.createdAt);
+                displayPosts(posts);
+            });
+        }
+
+        function displayPosts(posts) {
+            const feed = document.getElementById('feed');
+            if (!posts.length) {
+                feed.innerHTML = '<div class="loading">কোন পোস্ট নেই</div>';
+                return;
+            }
+
+            let html = '';
+            posts.forEach((post, index) => {
+                const time = new Date(post.createdAt).toLocaleString('bn-BD');
+                const isLiked = post.likes?.[currentUser.uid] || false;
+                const likeCount = Object.keys(post.likes || {}).length;
+                const isOwnPost = post.userID === currentUser.uid;
+                
+                // র‍্যান্ডম কালার সিলেক্ট টেক্সট পোস্টের জন্য
+                const randomColor = textPostColors[index % textPostColors.length];
+                
+                // ডিটেক্ট কোন টাইপের পোস্ট
+                const isTextPost = post.text && !post.image && !post.video && !post.websiteURL;
+                const isImagePost = post.image;
+                const isVideoPost = post.video;
+                const isWebsitePost = post.websiteURL;
+
+                html += `
+                    <div class="post-card ${isOwnPost ? 'own-post' : ''} ${isTextPost ? 'text-post' : ''}" 
+                         data-post-id="${post.id}"
+                         style="${isTextPost ? `background: ${randomColor};` : ''}">
+                        
+                        <div class="post-header">
+                            <div class="post-avatar" onclick="goToProfile('${post.userID}')">${post.emoji || '😈'}</div>
+                            <div class="post-user-info">
+                                <div class="post-user-name" onclick="goToProfile('${post.userID}')">${post.name || 'Unknown'}</div>
+                                <div class="post-time">${time}</div>
+                            </div>
+                            ${post.userID !== currentUser.uid ? `
+                                <button class="follow-btn ${currentUserData?.following?.[post.userID] ? 'following' : ''}" 
+                                        onclick="toggleFollow('${post.userID}')" 
+                                        id="follow-${post.userID}">
+                                    ${currentUserData?.following?.[post.userID] ? 'Following' : 'Follow'}
+                                </button>
+                            ` : `
+                                <div class="delete-btn" onclick="deletePost('${post.id}')">🗑️</div>
+                            `}
+                        </div>
+
+                        <div class="post-content">
+                            ${isTextPost ? `
+                                <div class="post-text">${post.text}</div>
+                            ` : ''}
+                            
+                            ${isImagePost ? `
+                                <div class="post-media" onclick="openFullImage('${post.image}')">
+                                    <img src="${post.image}" alt="Post image" loading="lazy" onerror="this.src='https://via.placeholder.com/400?text=Image+Not+Found'">
+                                </div>
+                            ` : ''}
+                            
+                            ${isVideoPost ? `
+                                <div class="post-media">
+                                    ${post.video}
+                                </div>
+                            ` : ''}
+                            
+                            ${isWebsitePost ? `
+                                <div class="post-website" onclick="handleVisit('${post.id}', '${post.websiteURL}')">
+                                    <span class="website-icon-small">🌐</span>
+                                    <span>${post.websiteURL}</span>
+                                </div>
+                            ` : ''}
+                            
+                            ${post.text && (isImagePost || isVideoPost || isWebsitePost) ? `
+                                <div class="post-text">${post.text}</div>
+                            ` : ''}
+                        </div>
+
+                        <div class="post-stats">
+                            <span>❤️ ${likeCount} লাইক</span>
+                            <span>👁️ ${post.views || 0} ভিউ</span>
+                            ${post.clickCount ? `<span>🖱️ ${post.clickCount} ক্লিক</span>` : ''}
+                        </div>
+
+                        <div class="post-actions">
+                            <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+                                ❤️ ${isLiked ? 'লাইকড' : 'লাইক'}
+                            </button>
+                            <button class="action-btn" onclick="sharePost('${post.id}')">
+                                🔗 শেয়ার
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            feed.innerHTML = html;
+        }
+
+        // ইউটিউব আইডি এক্সট্রাক্ট
+        function extractYoutubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // রিয়েল-টাইম আপডেট
+        function setupRealtimeUpdates() {
+            database.ref('posts').on('child_changed', () => {
+                loadPosts();
+            });
+            database.ref('posts').on('child_added', () => {
+                loadPosts();
+            });
+            database.ref('posts').on('child_removed', () => {
+                loadPosts();
+            });
+        }
+
+        // লাইক ফাংশন
+        async function toggleLike(postId) {
+            const postRef = database.ref(`posts/${postId}/likes/${currentUser.uid}`);
+            const snapshot = await postRef.once('value');
+            const postSnapshot = await database.ref(`posts/${postId}`).once('value');
+            const post = postSnapshot.val();
+            
+            if (snapshot.exists()) {
+                await postRef.remove();
+            } else {
+                await postRef.set(true);
+                
+                // নোটিফিকেশন পাঠান
+                if (post.userID !== currentUser.uid) {
+                    await database.ref(`notifications/${post.userID}`).push({
+                        type: 'like',
+                        senderName: currentUserData.name,
+                        senderId: currentUser.uid,
+                        postId: postId,
+                        time: firebase.database.ServerValue.TIMESTAMP,
+                        read: false
+                    });
+                }
+            }
+        }
+
+        // ফলো ফাংশন
+        async function toggleFollow(userId) {
+            const userRef = database.ref(`users/${currentUser.uid}/following/${userId}`);
+            const targetRef = database.ref(`users/${userId}/followers/${currentUser.uid}`);
+            
+            const snapshot = await userRef.once('value');
+            
+            if (snapshot.exists()) {
+                await userRef.remove();
+                await targetRef.remove();
+                document.getElementById(`follow-${userId}`).textContent = 'Follow';
+                document.getElementById(`follow-${userId}`).classList.remove('following');
+            } else {
+                await userRef.set(true);
+                await targetRef.set(true);
+                document.getElementById(`follow-${userId}`).textContent = 'Following';
+                document.getElementById(`follow-${userId}`).classList.add('following');
+                
+                // নোটিফিকেশন পাঠান
+                await database.ref(`notifications/${userId}`).push({
+                    type: 'follow',
+                    senderName: currentUserData.name,
+                    senderId: currentUser.uid,
+                    time: firebase.database.ServerValue.TIMESTAMP,
+                    read: false
+                });
+            }
+        }
+
+        // পোস্ট ডিলিট
+        async function deletePost(postId) {
+            if (confirm('পোস্টটি ডিলিট করবেন?')) {
+                await database.ref(`posts/${postId}`).remove();
+            }
+        }
+
+        // শেয়ার ফাংশন
+        function sharePost(postId) {
+            const url = `${window.location.origin}/index.html?post=${postId}`;
+            navigator.clipboard.writeText(url);
+            alert('পোস্টের লিংক কপি করা হয়েছে!');
+        }
+
+        // ভিজিট হ্যান্ডলার
+        async function handleVisit(postId, url) {
+            if (visitTimers[postId]) return;
+            
+            const newWindow = window.open(url, '_blank');
+            if (!newWindow) return;
+
+            visitTimers[postId] = setTimeout(async () => {
+                await database.ref(`posts/${postId}`).transaction(post => {
+                    if (post) {
+                        post.clickCount = (post.clickCount || 0) + 1;
+                    }
+                    return post;
+                });
+                
+                delete visitTimers[postId];
+            }, 15000);
+
+            const checkWindow = setInterval(() => {
+                if (newWindow.closed) {
+                    clearInterval(checkWindow);
+                    clearTimeout(visitTimers[postId]);
+                    delete visitTimers[postId];
+                }
+            }, 1000);
+        }
+
+        // ফুল ইমেজ ভিউ
+        function openFullImage(imageUrl) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                cursor: pointer;
+            `;
+            
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '100%';
+            img.style.objectFit = 'contain';
+            
+            overlay.appendChild(img);
+            overlay.onclick = () => document.body.removeChild(overlay);
+            document.body.appendChild(overlay);
+        }
+
+        function goToProfile(uid) {
+            window.location.href = `profile.html?uid=${uid}`;
+        }
+
+        // নোটিফিকেশন
+        function setupNotifications() {
+            database.ref(`notifications/${currentUser.uid}`).on('value', (snapshot) => {
+                const notifications = [];
+                unreadCount = 0;
+                
+                snapshot.forEach((child) => {
+                    const notif = { id: child.key, ...child.val() };
+                    notifications.unshift(notif);
+                    if (!notif.read) unreadCount++;
+                });
+                
+                document.getElementById('notificationBadge').textContent = unreadCount;
+                displayNotifications(notifications);
+            });
+        }
+
+        function displayNotifications(notifications) {
+            const list = document.getElementById('notificationsList');
+            if (!notifications.length) {
+                list.innerHTML = '<div class="notification-item">কোন নোটিফিকেশন নেই</div>';
+                return;
+            }
+
+            let html = '';
+            notifications.forEach(notif => {
+                const time = new Date(notif.time).toLocaleString('bn-BD');
+                let text = '';
+                if (notif.type === 'like') text = 'আপনার পোস্টে লাইক দিয়েছেন';
+                else if (notif.type === 'follow') text = 'আপনাকে ফলো করেছেন';
+                else if (notif.type === 'comment') text = 'কমেন্ট করেছেন';
+                
+                html += `
+                    <div class="notification-item ${!notif.read ? 'unread' : ''}" onclick="markAsRead('${notif.id}')">
+                        <strong>${notif.senderName}</strong> ${text}
+                        <div style="font-size: 10px; color: #65676b; margin-top: 5px;">${time}</div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        async function markAsRead(id) {
+            await database.ref(`notifications/${currentUser.uid}/${id}`).update({ read: true });
+        }
+
+        function toggleNotificationPanel() {
+            document.getElementById('notificationPanel').classList.toggle('show');
+        }
+
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('notificationPanel');
+            const bell = document.querySelector('.notification-bell');
+            if (panel && bell && !panel.contains(e.target) && !bell.contains(e.target)) {
+                panel.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

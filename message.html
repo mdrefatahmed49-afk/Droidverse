@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>মেসেজ - Droid Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #050505;
+            --text-secondary: #65676b;
+            --card-bg: #ffffff;
+            --border-color: #e4e6eb;
+            --input-bg: #f0f2f5;
+            --shadow: 0 1px 4px rgba(0,0,0,0.1);
+            --message-sent: #1877f2;
+            --message-received: #e4e6eb;
+            --online-green: #4caf50;
+            --call-bg: #e4e6eb;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b3b8;
+            --card-bg: #0f3460;
+            --border-color: #2d3a5e;
+            --input-bg: #2d3a5e;
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+            --message-sent: #1877f2;
+            --message-received: #2d3a5e;
+            --call-bg: #2d3a5e;
+        }
+
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 0;
+            padding-bottom: 80px;
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* হেডার */
+        .app-header {
+            background: var(--card-bg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #1877f2;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--input-bg);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .header-title span:first-child {
+            font-size: 24px;
+        }
+
+        .header-title h1 {
+            color: #1877f2;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .theme-toggle-header {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* ট্যাব */
+        .chat-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 15px;
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(24,119,242,0.3);
+        }
+
+        /* সার্চ বার (ট্যাবের নিচে) */
+        .search-bar-container {
+            margin: 0 15px 15px 15px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+
+        /* Global Chat Styles */
+        .global-chat-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin: 0 15px;
+            height: calc(100vh - 280px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .global-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--input-bg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-wrapper {
+            max-width: 80%;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message-wrapper.sent {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-wrapper.received {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            box-shadow: var(--shadow);
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .message-wrapper.sent .message-bubble {
+            background: var(--message-sent);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-wrapper.received .message-bubble {
+            background: var(--message-received);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+
+        .global-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            background: var(--card-bg);
+        }
+
+        .global-input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .global-input-area input:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+
+        .global-input-area button {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: none;
+            background: #1877f2;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Private Chat List Styles */
+        .private-chat-list {
+            background: var(--card-bg);
+            border-radius: 20px;
+            margin: 0 15px;
+            height: calc(100vh - 280px);
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            padding: 10px;
+        }
+
+        .private-chat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .private-chat-item:hover {
+            background: var(--input-bg);
+        }
+
+        .chat-avatar {
+            position: relative;
+        }
+
+        .chat-avatar-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+        }
+
+        .online-badge {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            background: var(--online-green);
+            border-radius: 50%;
+            border: 2px solid var(--card-bg);
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .chat-last-message {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .last-message-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .unread-badge {
+            background: #1877f2;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .call-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--call-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .video-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--call-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .active-now {
+            color: var(--online-green);
+            font-size: 11px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .nav-circle {
+            background: white;
+            border-radius: 40px;
+            padding: 6px 15px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            pointer-events: auto;
+        }
+
+        [data-theme="dark"] .nav-circle {
+            background: #16213e;
+        }
+
+        .circle-item {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #65676b;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] .circle-item {
+            color: #b0b3b8;
+            background: #0f3460;
+        }
+
+        .circle-item:hover {
+            transform: scale(1.1);
+        }
+
+        .circle-item.active {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(24,119,242,0.4);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--input-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-secondary);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- হেডার -->
+    <div class="app-header">
+        <span class="back-btn" onclick="goBack()">←</span>
+        <div class="header-title">
+            <span>📬</span>
+            <h1>মেসেজ</h1>
+        </div>
+        <div class="theme-toggle-header" onclick="toggleTheme()" id="themeToggle">
+            <span id="headerThemeIcon">🌞</span>
+        </div>
+    </div>
+
+    <!-- ট্যাব -->
+    <div class="chat-tabs">
+        <button class="tab-btn active" onclick="switchTab('global')">Global</button>
+        <button class="tab-btn" onclick="switchTab('private')">Private</button>
+    </div>
+
+    <!-- সার্চ বার (ট্যাবের নিচে) -->
+    <div class="search-bar-container" id="searchBarContainer">
+        <input type="text" class="search-box" id="globalSearchInput" placeholder="নাম বা নিকনেম খুঁজুন..." onkeyup="searchGlobalUsers(event)">
+    </div>
+
+    <!-- Global Chat Section -->
+    <div id="globalSection" class="global-chat-container">
+        <div class="global-messages" id="globalMessages"></div>
+        <div class="global-input-area">
+            <input type="text" id="globalMessageInput" placeholder="মেসেজ লিখুন..." onkeypress="if(event.key==='Enter') sendGlobalMessage()">
+            <button onclick="sendGlobalMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Private Chat List Section -->
+    <div id="privateSection" class="private-chat-list hidden">
+        <div class="loading">চ্যাট লোড হচ্ছে...</div>
+    </div>
+
+    <!-- নেভিগেশন বার -->
+    <div class="bottom-nav">
+        <div class="nav-circle">
+            <a href="index.html" class="circle-item">🏕️</a>
+            <a href="tasks.html" class="circle-item">🪩</a>
+            <a href="plus.html" class="circle-item">➕</a>
+            <a href="message.html" class="circle-item active">📬</a>
+            <a href="profile.html" class="circle-item" id="profileCircle">👤</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const headerThemeIcon = document.getElementById('headerThemeIcon');
+            
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                headerThemeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                headerThemeIcon.textContent = '🌞';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        document.getElementById('headerThemeIcon').textContent = savedTheme === 'light' ? '🌞' : '🌙';
+
+        let currentUser = null;
+        let currentUserData = null;
+        let globalChatRef = null;
+        let allUsers = [];
+        let privateChats = {};
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserData();
+                await loadAllUsers();
+                setupGlobalChat();
+                setupPrivateChats();
+                
+                if (currentUserData?.emoji) {
+                    document.getElementById('profileCircle').innerHTML = currentUserData.emoji;
+                }
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        async function loadUserData() {
+            const snapshot = await database.ref(`users/${currentUser.uid}`).once('value');
+            currentUserData = snapshot.val();
+        }
+
+        async function loadAllUsers() {
+            const snapshot = await database.ref('users').once('value');
+            allUsers = [];
+            snapshot.forEach(child => {
+                if (child.key !== currentUser.uid) {
+                    allUsers.push({ id: child.key, ...child.val() });
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            const globalSection = document.getElementById('globalSection');
+            const privateSection = document.getElementById('privateSection');
+            const searchBarContainer = document.getElementById('searchBarContainer');
+            const tabs = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'global') {
+                tabs[0].classList.add('active');
+                globalSection.classList.remove('hidden');
+                privateSection.classList.add('hidden');
+                searchBarContainer.style.display = 'block';
+                document.getElementById('globalSearchInput').placeholder = 'নাম বা নিকনেম খুঁজুন...';
+            } else {
+                tabs[1].classList.add('active');
+                globalSection.classList.add('hidden');
+                privateSection.classList.remove('hidden');
+                searchBarContainer.style.display = 'block';
+                document.getElementById('globalSearchInput').placeholder = 'প্রাইভেট চ্যাট খুঁজুন...';
+            }
+        }
+
+        // ==================== GLOBAL CHAT ====================
+        function setupGlobalChat() {
+            if (globalChatRef) globalChatRef.off();
+            
+            globalChatRef = database.ref('messages/global');
+            globalChatRef.orderByChild('timestamp').on('value', (snapshot) => {
+                const messages = [];
+                snapshot.forEach(child => {
+                    messages.push({ 
+                        id: child.key, 
+                        ...child.val(),
+                        timestamp: child.val().timestamp || 0
+                    });
+                });
+                messages.sort((a, b) => a.timestamp - b.timestamp);
+                displayGlobalMessages(messages);
+            });
+        }
+
+        function displayGlobalMessages(messages) {
+            const container = document.getElementById('globalMessages');
+            if (!messages || messages.length === 0) {
+                container.innerHTML = '<div class="message-wrapper received"><div class="message-bubble">কোন মেসেজ নেই</div></div>';
+                return;
+            }
+
+            let html = '';
+
+            messages.forEach(msg => {
+                if (!msg || !msg.senderId) return;
+                
+                const isSent = msg.senderId === currentUser.uid;
+                const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : '';
+                
+                html += `
+                    <div class="message-wrapper ${isSent ? 'sent' : 'received'}">
+                        <div class="message-bubble">
+                            ${!isSent ? `<strong style="color: #1877f2">${msg.senderName || 'User'}:</strong> ` : ''}${escapeHtml(msg.text || '')}
+                        </div>
+                        <div class="message-info">
+                            <span>${time}</span>
+                            ${isSent ? `<span>✓</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendGlobalMessage() {
+            const input = document.getElementById('globalMessageInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentUser) return;
+
+            const messageData = {
+                senderId: currentUser.uid,
+                senderName: currentUserData?.name || 'User',
+                text: text,
+                timestamp: Date.now()
+            };
+
+            try {
+                await database.ref('messages/global').push(messageData);
+                input.value = '';
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('মেসেজ পাঠাতে সমস্যা হয়েছে');
+            }
+        }
+
+        // ==================== PRIVATE CHATS ====================
+        function setupPrivateChats() {
+            allUsers.forEach(user => {
+                const chatId = [currentUser.uid, user.id].sort().join('_');
+                
+                database.ref(`messages/private/${chatId}`).orderByChild('timestamp').limitToLast(1).on('value', (snapshot) => {
+                    let lastMessage = null;
+                    let unreadCount = 0;
+                    
+                    snapshot.forEach(child => {
+                        const msg = child.val();
+                        lastMessage = msg;
+                        if (msg.receiverId === currentUser.uid && !msg.seen) {
+                            unreadCount++;
+                        }
+                    });
+                    
+                    privateChats[user.id] = {
+                        lastMessage: lastMessage,
+                        unreadCount: unreadCount,
+                        user: user
+                    };
+                    
+                    displayPrivateChats();
+                });
+            });
+        }
+
+        function displayPrivateChats() {
+            const container = document.getElementById('privateSection');
+            const chatArray = Object.values(privateChats);
+            
+            if (chatArray.length === 0) {
+                container.innerHTML = '<div class="loading">কোন চ্যাট নেই</div>';
+                return;
+            }
+
+            // Sort by last message time (newest first)
+            chatArray.sort((a, b) => {
+                const timeA = a.lastMessage?.timestamp || 0;
+                const timeB = b.lastMessage?.timestamp || 0;
+                return timeB - timeA;
+            });
+
+            let html = '';
+
+            chatArray.forEach(chat => {
+                const user = chat.user;
+                const lastMsg = chat.lastMessage;
+                const unread = chat.unreadCount;
+                
+                const lastMsgText = lastMsg ? 
+                    (lastMsg.senderId === currentUser.uid ? 'আপনি: ' : '') + lastMsg.text : 
+                    'কোন মেসেজ নেই';
+                
+                const lastMsgTime = lastMsg?.timestamp ? 
+                    new Date(lastMsg.timestamp).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : 
+                    '';
+                
+                const displayName = user.nickname || user.name || 'User';
+                const isOnline = user.status === 'online';
+                
+                html += `
+                    <div class="private-chat-item" onclick="openPrivateChat('${user.id}', '${user.name || 'User'}', '${user.nickname || ''}', '${user.emoji || '😈'}')">
+                        <div class="chat-avatar">
+                            <div class="chat-avatar-img">${user.emoji || '😈'}</div>
+                            ${isOnline ? '<span class="online-badge"></span>' : ''}
+                        </div>
+                        <div class="chat-info">
+                            <div class="chat-name-row">
+                                <span class="chat-name">${displayName}</span>
+                                <span class="chat-time">${lastMsgTime}</span>
+                            </div>
+                            <div class="chat-last-message">
+                                <span class="last-message-text">${escapeHtml(lastMsgText)}</span>
+                                ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+                            </div>
+                            <div class="chat-actions">
+                                <div class="call-btn" onclick="event.stopPropagation(); makeCall('${user.id}')">📞</div>
+                                <div class="video-btn" onclick="event.stopPropagation(); makeVideoCall('${user.id}')">📹</div>
+                                ${isOnline ? '<span class="active-now">এখন সক্রিয়</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function searchGlobalUsers(event) {
+            const searchTerm = event.target.value.toLowerCase().trim();
+            const container = document.getElementById('privateSection');
+            
+            if (!searchTerm) {
+                displayPrivateChats();
+                return;
+            }
+
+            const chatArray = Object.values(privateChats);
+            const filtered = chatArray.filter(chat => {
+                const user = chat.user;
+                const name = (user.name || '').toLowerCase();
+                const nickname = (user.nickname || '').toLowerCase();
+                return name.includes(searchTerm) || nickname.includes(searchTerm);
+            });
+
+            if (filtered.length > 0) {
+                let html = '';
+                filtered.forEach(chat => {
+                    const user = chat.user;
+                    const lastMsg = chat.lastMessage;
+                    const unread = chat.unreadCount;
+                    
+                    const lastMsgText = lastMsg ? 
+                        (lastMsg.senderId === currentUser.uid ? 'আপনি: ' : '') + lastMsg.text : 
+                        'কোন মেসেজ নেই';
+                    
+                    const lastMsgTime = lastMsg?.timestamp ? 
+                        new Date(lastMsg.timestamp).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : 
+                        '';
+                    
+                    const displayName = user.nickname || user.name || 'User';
+                    const isOnline = user.status === 'online';
+                    
+                    html += `
+                        <div class="private-chat-item" onclick="openPrivateChat('${user.id}', '${user.name || 'User'}', '${user.nickname || ''}', '${user.emoji || '😈'}')">
+                            <div class="chat-avatar">
+                                <div class="chat-avatar-img">${user.emoji || '😈'}</div>
+                                ${isOnline ? '<span class="online-badge"></span>' : ''}
+                            </div>
+                            <div class="chat-info">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">${displayName}</span>
+                                    <span class="chat-time">${lastMsgTime}</span>
+                                </div>
+                                <div class="chat-last-message">
+                                    <span class="last-message-text">${escapeHtml(lastMsgText)}</span>
+                                    ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}
+                                </div>
+                                <div class="chat-actions">
+                                    <div class="call-btn" onclick="event.stopPropagation(); makeCall('${user.id}')">📞</div>
+                                    <div class="video-btn" onclick="event.stopPropagation(); makeVideoCall('${user.id}')">📹</div>
+                                    ${isOnline ? '<span class="active-now">এখন সক্রিয়</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="loading">কোন ফলাফল পাওয়া যায়নি</div>';
+            }
+        }
+
+        function openPrivateChat(userId, userName, userNickname, userEmoji) {
+            window.location.href = `private-chat.html?user=${userId}&name=${encodeURIComponent(userName)}&nickname=${encodeURIComponent(userNickname)}&emoji=${encodeURIComponent(userEmoji)}`;
+        }
+
+        function makeCall(userId) {
+            alert(`কল করা হবে: ${userId}`);
+        }
+
+        function makeVideoCall(userId) {
+            alert(`ভিডিও কল করা হবে: ${userId}`);
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // User status tracking
+        function updateUserStatus(status) {
+            if (currentUser) {
+                database.ref(`users/${currentUser.uid}`).update({
+                    status: status,
+                    lastSeen: firebase.database.ServerValue.TIMESTAMP
+                });
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (currentUser) {
+                updateUserStatus(document.hidden ? 'away' : 'online');
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (currentUser) {
+                updateUserStatus('offline');
+            }
+        });
+    </script>
+</body>
+</html>

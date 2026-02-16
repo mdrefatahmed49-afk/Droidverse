@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>টাস্ক - DroidUploaded</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #1877f2;
+        }
+
+        h1 {
+            color: #1877f2;
+            font-size: 24px;
+        }
+
+        .feed {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .post-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .post-user-info {
+            flex: 1;
+        }
+
+        .post-user-name {
+            font-weight: 600;
+            color: #050505;
+            cursor: pointer;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: #65676b;
+        }
+
+        .post-content {
+            padding: 0 15px 15px;
+        }
+
+        .website-card {
+            background: linear-gradient(135deg, #1877f2, #764ba2);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .website-card .url {
+            font-size: 14px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .visit-btn {
+            background: white;
+            color: #1877f2;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .post-stats {
+            padding: 10px 15px;
+            border-top: 1px solid #e4e6eb;
+            color: #65676b;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #65676b;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .nav-circle {
+            background: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            pointer-events: auto;
+        }
+
+        .circle-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #65676b;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .circle-item:hover {
+            transform: scale(1.1);
+        }
+
+        .circle-item.active {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(24,119,242,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="back-btn" onclick="history.back()">←</span>
+        <h1>🌱 Droid Tasks</h1>
+    </div>
+
+    <div class="feed" id="feed">
+        <div class="loading">টাস্ক লোড হচ্ছে...</div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-circle">
+            <a href="index.html" class="circle-item">🏕️</a>
+            <a href="tasks.html" class="circle-item active">🪩</a>
+            <a href="plus.html" class="circle-item">➕</a>
+            <a href="message.html" class="circle-item">📬</a>
+            <a href="profile.html" class="circle-item" id="profileCircle">👤</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        let currentUser = null;
+        let visitTimers = {};
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                loadWebsitePosts();
+                
+                const snapshot = await database.ref(`users/${user.uid}`).once('value');
+                const userData = snapshot.val();
+                if (userData?.emoji) {
+                    document.getElementById('profileCircle').innerHTML = userData.emoji;
+                }
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function loadWebsitePosts() {
+            database.ref('posts').orderByChild('createdAt').limitToLast(50).on('value', (snapshot) => {
+                const posts = [];
+                snapshot.forEach((child) => {
+                    const post = child.val();
+                    if (post.websiteURL) {
+                        posts.unshift({ id: child.key, ...post });
+                    }
+                });
+                displayPosts(posts);
+            });
+        }
+
+        function displayPosts(posts) {
+            const feed = document.getElementById('feed');
+            
+            if (posts.length === 0) {
+                feed.innerHTML = '<div class="loading">কোন টাস্ক নেই</div>';
+                return;
+            }
+
+            let html = '';
+            posts.forEach(post => {
+                const time = new Date(post.createdAt).toLocaleString('bn-BD', {
+                    timeZone: 'Asia/Dhaka',
+                    hour12: true
+                });
+                const clickCount = post.clickCount || 0;
+                
+                html += `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="post-avatar" onclick="goToProfile('${post.userID}')">${post.emoji || '😈'}</div>
+                            <div class="post-user-info">
+                                <div class="post-user-name" onclick="goToProfile('${post.userID}')">${post.name || 'Unknown'}</div>
+                                <div class="post-time">${time}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="post-content">
+                            <div class="website-card" onclick="handleVisit('${post.id}', '${post.websiteURL}')">
+                                <div style="font-size: 40px; margin-bottom: 10px;">🌐</div>
+                                <div class="url">${post.websiteURL}</div>
+                                <button class="visit-btn">টাস্ক সম্পন্ন করুন</button>
+                            </div>
+                        </div>
+                        
+                        <div class="post-stats">
+                            <span>👁️ ${clickCount} ভিজিট</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            feed.innerHTML = html;
+        }
+
+        function goToProfile(uid) {
+            window.location.href = `profile.html?uid=${uid}`;
+        }
+
+        async function handleVisit(postId, url) {
+            if (visitTimers[postId]) {
+                alert('ইতিমধ্যে টাস্ক শুরু করেছেন!');
+                return;
+            }
+            
+            const newWindow = window.open(url, '_blank');
+            if (!newWindow) {
+                alert('পপ-আপ ব্লকার সক্রিয়!');
+                return;
+            }
+
+            visitTimers[postId] = setTimeout(async () => {
+                try {
+                    await database.ref(`posts/${postId}`).transaction(post => {
+                        if (post) {
+                            post.clickCount = (post.clickCount || 0) + 1;
+                        }
+                        return post;
+                    });
+                    alert('টাস্ক সম্পন্ন হয়েছে! +1 পয়েন্ট');
+                } catch (error) {
+                    console.error('Update failed:', error);
+                }
+                delete visitTimers[postId];
+            }, 15000);
+
+            const checkWindow = setInterval(() => {
+                if (newWindow.closed) {
+                    clearInterval(checkWindow);
+                    clearTimeout(visitTimers[postId]);
+                    delete visitTimers[postId];
+                    alert('টাস্ক বাতিল হয়েছে!');
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

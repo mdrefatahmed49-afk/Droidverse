@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রোফাইল - DroidVerse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #1877f2;
+        }
+
+        h1 {
+            color: #1877f2;
+            font-size: 24px;
+        }
+
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #1877f2;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .profile-avatar:hover .avatar-overlay {
+            display: flex;
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #050505;
+        }
+
+        .profile-nickname {
+            color: #65676b;
+            margin: 5px 0;
+        }
+
+        .profile-bio {
+            margin: 10px 0;
+            color: #050505;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1877f2;
+        }
+
+        .stat-label {
+            color: #65676b;
+            font-size: 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #1877f2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(24,119,242,0.3);
+        }
+
+        .btn-secondary {
+            background: #e4e6eb;
+            color: #050505;
+        }
+
+        .btn-danger {
+            background: #ff4444;
+            color: white;
+        }
+
+        .edit-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .edit-form.show {
+            display: block;
+        }
+
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #e4e6eb;
+            border-radius: 8px;
+        }
+
+        .posts-grid {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .posts-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #050505;
+        }
+
+        .post-item {
+            padding: 15px;
+            border-bottom: 1px solid #e4e6eb;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .post-item:hover {
+            background: #f8f9fa;
+        }
+
+        .post-preview {
+            flex: 1;
+        }
+
+        .post-stats-small {
+            display: flex;
+            gap: 15px;
+            color: #65676b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #65676b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="back-btn" onclick="history.back()">←</span>
+        <h1>🌱 প্রোফাইল</h1>
+    </div>
+
+    <div class="profile-container" id="profileContainer">
+        <div class="loading">লোড হচ্ছে...</div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        let currentUser = null;
+        let currentUserData = null;
+        let profileUser = null;
+        let isOwnProfile = false;
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadCurrentUserData();
+                await loadProfile();
+            }
+        });
+
+        async function loadCurrentUserData() {
+            const snapshot = await database.ref(`users/${currentUser.uid}`).once('value');
+            currentUserData = snapshot.val();
+        }
+
+        async function loadProfile() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const uid = urlParams.get('uid') || currentUser.uid;
+            
+            isOwnProfile = uid === currentUser.uid;
+            
+            const snapshot = await database.ref(`users/${uid}`).once('value');
+            profileUser = { id: uid, ...snapshot.val() };
+            
+            await loadUserPosts(uid);
+        }
+
+        async function loadUserPosts(uid) {
+            const postsSnapshot = await database.ref('posts').orderByChild('userID').equalTo(uid).once('value');
+            const posts = [];
+            let totalLikes = 0;
+            let totalViews = 0;
+            
+            postsSnapshot.forEach((child) => {
+                const post = child.val();
+                posts.unshift({ id: child.key, ...post });
+                totalLikes += Object.keys(post.likes || {}).length;
+                totalViews += post.views || 0;
+            });
+
+            displayProfile(posts, totalLikes, totalViews);
+        }
+
+        function displayProfile(posts, totalLikes, totalViews) {
+            const followers = Object.keys(profileUser.followers || {}).length;
+            const following = Object.keys(profileUser.following || {}).length;
+            const isFollowing = profileUser.followers?.[currentUser.uid];
+
+            let html = `
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" onclick="${isOwnProfile ? 'changeAvatar()' : ''}">
+                            ${profileUser.emoji || '😈'}
+                            ${isOwnProfile ? '<span class="avatar-overlay">✏️</span>' : ''}
+                        </div>
+                        <div class="profile-info">
+                            <div class="profile-name">${profileUser.name || 'নাম নেই'}</div>
+                            <div class="profile-nickname">@${profileUser.nickname || 'নাম নেই'}</div>
+                            ${profileUser.bio ? `<div class="profile-bio">${profileUser.bio}</div>` : ''}
+                            
+                            <div class="profile-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value">${posts.length}</div>
+                                    <div class="stat-label">পোস্ট</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${followers}</div>
+                                    <div class="stat-label">ফলোয়ার</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${following}</div>
+                                    <div class="stat-label">ফলোইং</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">${totalLikes}</div>
+                                    <div class="stat-label">লাভ</div>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons">
+            `;
+
+            if (isOwnProfile) {
+                html += `
+                    <button class="btn btn-secondary" onclick="showEditForm()">এডিট প্রোফাইল</button>
+                    <button class="btn btn-danger" onclick="logout()">লগআউট</button>
+                `;
+            } else {
+                html += `
+                    <button class="btn btn-primary" onclick="sendMessage()">📬 মেসেজ</button>
+                    <button class="btn ${isFollowing ? 'btn-secondary' : 'btn-primary'}" onclick="toggleFollow('${profileUser.id}')" id="followBtn">
+                        ${isFollowing ? '✓ ফলোইং' : '＋ ফলো'}
+                    </button>
+                `;
+            }
+
+            html += `
+                            </div>
+                        </div>
+                    </div>
+
+                    ${isOwnProfile ? `
+                        <div class="edit-form" id="editForm">
+                            <h3>প্রোফাইল এডিট</h3>
+                            <input type="text" id="editName" placeholder="নাম" value="${profileUser.name || ''}">
+                            <input type="text" id="editNickname" placeholder="ডাকনাম" value="${profileUser.nickname || ''}">
+                            <textarea id="editBio" placeholder="বায়ো" rows="3">${profileUser.bio || ''}</textarea>
+                            <input type="url" id="editProfileImage" placeholder="প্রোফাইল ইমেজ URL" value="${profileUser.profileImage || ''}">
+                            <button class="btn btn-primary" onclick="saveProfile()">সেভ</button>
+                            <button class="btn btn-secondary" onclick="hideEditForm()">বাতিল</button>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="posts-grid">
+                    <div class="posts-title">সকল পোস্ট (${posts.length})</div>
+            `;
+
+            if (posts.length === 0) {
+                html += '<div class="post-item">কোন পোস্ট নেই</div>';
+            } else {
+                posts.forEach(post => {
+                    const likeCount = Object.keys(post.likes || {}).length;
+                    const time = new Date(post.createdAt).toLocaleDateString('bn-BD');
+                    
+                    let postPreview = '';
+                    if (post.text) postPreview = post.text.substring(0, 50) + '...';
+                    else if (post.image) postPreview = '📷 ফটো';
+                    else if (post.video) postPreview = '🎥 ভিডিও';
+                    else if (post.websiteURL) postPreview = '🌐 ওয়েবসাইট';
+                    
+                    html += `
+                        <div class="post-item" onclick="viewPost('${post.id}')">
+                            <div class="post-preview">
+                                <div>${postPreview}</div>
+                                <div class="post-stats-small">
+                                    <span>❤️ ${likeCount}</span>
+                                    <span>👁️ ${post.views || 0}</span>
+                                    <span>${time}</span>
+                                </div>
+                            </div>
+                            ${isOwnProfile ? `<span class="delete-btn" onclick="deletePost('${post.id}', event)">🗑️</span>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            html += '</div>';
+            document.getElementById('profileContainer').innerHTML = html;
+        }
+
+        function showEditForm() {
+            document.getElementById('editForm').classList.add('show');
+        }
+
+        function hideEditForm() {
+            document.getElementById('editForm').classList.remove('show');
+        }
+
+        async function saveProfile() {
+            const updates = {
+                name: document.getElementById('editName').value,
+                nickname: document.getElementById('editNickname').value,
+                bio: document.getElementById('editBio').value,
+                profileImage: document.getElementById('editProfileImage').value
+            };
+
+            await database.ref(`users/${currentUser.uid}`).update(updates);
+            hideEditForm();
+            loadProfile();
+        }
+
+        function changeAvatar() {
+            const newEmoji = prompt('আপনার ইমোজি সিলেক্ট করুন (যেমন: 😈, 👻, 🤖)');
+            if (newEmoji) {
+                database.ref(`users/${currentUser.uid}`).update({ emoji: newEmoji });
+            }
+        }
+
+        function sendMessage() {
+            window.location.href = `message.html?user=${profileUser.id}`;
+        }
+
+        async function toggleFollow(userId) {
+            const userRef = database.ref(`users/${currentUser.uid}/following/${userId}`);
+            const targetRef = database.ref(`users/${userId}/followers/${currentUser.uid}`);
+            
+            const snapshot = await userRef.once('value');
+            
+            if (snapshot.exists()) {
+                await userRef.remove();
+                await targetRef.remove();
+                document.getElementById('followBtn').textContent = '＋ ফলো';
+                document.getElementById('followBtn').className = 'btn btn-primary';
+            } else {
+                await userRef.set(true);
+                await targetRef.set(true);
+                document.getElementById('followBtn').textContent = '✓ ফলোইং';
+                document.getElementById('followBtn').className = 'btn btn-secondary';
+                
+                await database.ref(`notifications/${userId}`).push({
+                    type: 'follow',
+                    senderName: currentUserData.name,
+                    senderId: currentUser.uid,
+                    time: firebase.database.ServerValue.TIMESTAMP,
+                    read: false
+                });
+            }
+        }
+
+        async function deletePost(postId, event) {
+            event.stopPropagation();
+            if (confirm('পোস্টটি ডিলিট করবেন?')) {
+                await database.ref(`posts/${postId}`).remove();
+                loadProfile();
+            }
+        }
+
+        function viewPost(postId) {
+            window.location.href = `index.html?post=${postId}`;
+        }
+
+        function logout() {
+            auth.signOut();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
